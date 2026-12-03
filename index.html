@@ -386,11 +386,13 @@ lijstLogo.src = 'icon-192.png';
 function maakLijstAfbeelding(alsGesloten, meteen) {
   const dicht = alsGesloten || gesloten;
   const vorig = gesloten; gesloten = dicht;
-  const spelers = computeOrder(people).filter(r => r.cls === 'ok');
+  const volgorde = computeOrder(people);
+  const spelers = volgorde.filter(r => r.cls === 'ok');
+  const reserven = volgorde.filter(r => r.cls === 'wait').slice(0, 3);
   gesloten = vorig;
   const F = '"Figtree", "Segoe UI", Roboto, Arial, sans-serif';
-  const W = 1080, PAD = 60, HEAD = 230, ROW = 84, GAP = 10, FOOT = 110;
-  const H = HEAD + Math.max(1, spelers.length) * (ROW + GAP) + FOOT;
+  const W = 1080, PAD = 60, HEAD = 230, ROW = 84, GAP = 10, FOOT = 110, KOP = 80;
+  const H = HEAD + Math.max(1, spelers.length) * (ROW + GAP) + (reserven.length ? KOP + reserven.length * (ROW + GAP) : 0) + FOOT;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d');
@@ -425,6 +427,24 @@ function maakLijstAfbeelding(alsGesloten, meteen) {
     x.fillText(kort(r.p.name, W - 2 * PAD - 120), PAD + 110, y + 55);
     y += ROW + GAP;
   });
+
+  // Reserven
+  if (reserven.length) {
+    x.fillStyle = '#c46a08'; x.font = '800 34px ' + F;
+    x.fillText('Reserven', PAD, y + 52);
+    y += KOP;
+    reserven.forEach((r, i) => {
+      rond(PAD, y, W - 2 * PAD, ROW, 14);
+      x.fillStyle = '#fdf0dc'; x.fill();
+      x.fillStyle = '#c46a08'; x.fillRect(PAD, y, 10, ROW);
+      x.font = '800 34px ' + F; x.textAlign = 'right';
+      x.fillText('R' + (i + 1), PAD + 80, y + 55);
+      x.textAlign = 'left';
+      x.fillStyle = '#172033'; x.font = '600 38px ' + F;
+      x.fillText(kort(r.p.name, W - 2 * PAD - 120), PAD + 110, y + 55);
+      y += ROW + GAP;
+    });
+  }
 
   // Voet
   x.fillStyle = '#5d6779'; x.font = '500 30px ' + F;
